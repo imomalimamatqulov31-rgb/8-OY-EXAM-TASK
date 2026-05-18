@@ -1,0 +1,30 @@
+require("dotenv").config();
+const path = require("path")
+const express = require("express");
+const mainRouter = require("./router/main.routes");
+const { dbConnection } = require("./lib/db.service");
+const cookieParser = require("cookie-parser");
+const fileUpload = require("express-fileupload");
+const swaggerUi = require("swagger-ui-express");
+const swaggerConfig = require("./lib/swagger.config");
+
+
+dbConnection().catch(() => process.exit(1))
+
+const app = express();
+app.use(express.json())
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+app.use(fileUpload())
+
+
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerConfig));
+app.use( "/users/photos", express.static( path.join( process.cwd(), "uploads", "userPhotos" ) ) );
+app.use( "/products/photos", express.static( path.join( process.cwd(), "uploads", "productPhotos" ) ) );
+
+
+app.use("/api", mainRouter)
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`Server is running on ${PORT}-PORT`)
+)
